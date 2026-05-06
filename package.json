@@ -1,0 +1,11 @@
+{
+  "name": "brand-looker",
+  "private": false,
+  "version": "0.1.0",
+  "description": "Brand-neutral monitoring and AI-assisted enforcement workbench",
+  "scripts": {
+    "frontend:dev": "npm run dev --prefix frontend",
+    "frontend:preview": "npm run preview --prefix frontend",
+    "frontend:build": "npm run build --prefix frontend"
+  }
+}

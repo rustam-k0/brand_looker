@@ -1,0 +1,28 @@
+# Whitelist configuration for brand monitoring.
+# Replace these examples with official domains, apps, repos, and platform accounts
+# for the brand you are monitoring. Items listed here are filtered from findings.
+
+domains:
+  - example.com
+  - "*.example.com"
+
+telegram:
+  channels: []
+  usernames: []
+
+app_stores:
+  google_play:
+    package_names: []
+    developer_ids: []
+  apple_app_store:
+    bundle_ids: []
+    developer_ids: []
+
+github:
+  repositories: []
+  owners: []
+
+urls:
+  - "*example.com*"
+
+emails: []
