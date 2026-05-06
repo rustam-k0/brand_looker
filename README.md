@@ -1,47 +1,46 @@
 # Brand Looker
 
-Brand Looker is an open-source, brand-neutral workbench for finding suspicious brand abuse signals, reviewing them in a dashboard, and preparing enforcement-ready complaint drafts.
+Brand Looker helps teams collect suspicious brand abuse signals, review them in one place, and prepare complaint drafts for follow-up.
 
-It is built to be useful in two ways:
+The project includes:
 
-- as a reusable starter for brand protection and trust-and-safety workflows;
-- as a portfolio project that demonstrates practical AI engineering around messy real-world signals.
+- a FastAPI backend for collection, triage, storage, and complaint workflows;
+- a React dashboard for reviewing findings, managing cases, and editing templates;
+- configurable brand and whitelist settings so the same codebase can be reused for different organizations.
 
 ![Brand Looker dashboard overview](docs/images/overview-dashboard.png)
 
 *Overview dashboard with findings volume, triage status, source mix, and threat distribution.*
 
-## What The Product Does
+## What It Does
 
-Brand Looker takes a finding from discovery to action:
+Brand Looker covers the full workflow from discovery to action:
 
-1. Collect suspicious domains, pages, apps, and public signals from multiple sources.
-2. Store findings, screenshots, metadata, whitelist rules, cases, and complaint drafts in one system.
-3. Let an operator triage findings, confirm threats, enrich metadata, and track status changes.
-4. Generate editable complaint templates that help move from monitoring to enforcement.
+1. Collect suspicious domains, pages, apps, and other public signals.
+2. Store findings, screenshots, metadata, whitelist rules, cases, and draft complaints.
+3. Let operators review findings, adjust status and severity, and capture follow-up details.
+4. Generate editable complaint templates for different recipient types.
 
-This makes the repo more than a scraper demo. It is an end-to-end operator workflow.
+## Main Features
 
-## Why It Stands Out
+- `Config-driven setup`: brand identity, domains, and whitelist rules are managed through configuration.
+- `Review workflow`: findings can be triaged, confirmed, grouped into cases, and tracked over time.
+- `Complaint templates`: reusable templates help standardize outreach to registrars, hosts, platforms, and direct contacts.
+- `Browser-based evidence`: rendered pages and screenshots can be captured for review and recordkeeping.
 
-- `Brand-neutral by design`: brand identity, domains, and whitelist rules are driven by configuration rather than hardcoded assumptions.
-- `Hybrid evaluation pipeline`: browser rendering, metadata extraction, deterministic checks, and optional LLM-assisted classification work together.
-- `Operational UX`: the project includes a real dashboard for review, case handling, whitelisting, and template management.
-- `Portfolio-friendly scope`: the codebase shows backend APIs, scheduled jobs, storage design, frontend UX, and AI-assisted enrichment in one coherent system.
+## Interface
 
-## Product Tour
+### Findings
 
-### Findings Review
-
-Operators can move through a queue of suspicious findings, review screenshots and metadata, assign severity, update status, and attach recipient details for follow-up.
+Operators can move through a queue of findings, inspect evidence, update metadata, and set the next action.
 
 ![Brand Looker finding detail view](docs/images/findings-detail.png)
 
 *Finding review workspace with queue navigation, screenshot evidence, metadata editing, and recipient targeting.*
 
-### Complaint Templates
+### Templates
 
-The template system helps turn confirmed findings into reusable enforcement workflows. Different template types can be mapped to different recipient categories such as hosting providers, platforms, registrars, or direct contacts.
+The template library keeps complaint text reusable and easy to adapt to different recipient categories.
 
 ![Brand Looker complaint templates](docs/images/templates-list.png)
 
@@ -51,11 +50,11 @@ The template system helps turn confirmed findings into reusable enforcement work
 
 - `Backend`: Python 3.11, FastAPI, SQLAlchemy, Pydantic Settings, Typer, APScheduler
 - `Frontend`: React 19, TypeScript, Vite
-- `Automation and evaluation`: Playwright, browser rendering, metadata extraction, optional OpenAI-compatible endpoints
-- `Storage`: SQLite by default, PostgreSQL migration path included
+- `Evaluation`: Playwright, browser rendering, metadata extraction, optional external model endpoints
+- `Storage`: SQLite by default, with PostgreSQL migration scripts included
 - `Quality`: pytest, Ruff
 
-## Fast Start
+## Quick Start
 
 ### 1. Backend
 
@@ -68,7 +67,7 @@ python src/main.py init
 python src/main.py serve --schedule
 ```
 
-The API runs at `http://127.0.0.1:8000` by default.
+The API runs at `http://127.0.0.1:8000`.
 
 ### 2. Frontend
 
@@ -79,13 +78,11 @@ cp .env.example .env
 npm run dev
 ```
 
-The dashboard runs at `http://127.0.0.1:5173` by default.
+The dashboard runs at `http://127.0.0.1:5173`.
 
 Set `frontend/.env` so `VITE_API_KEY` matches the backend `API_KEY`.
 
 ### 3. Minimal Configuration
-
-The smallest useful `.env` looks like this:
 
 ```env
 API_KEY=change_me
@@ -93,35 +90,33 @@ BRAND_NAME=ExampleBrand
 BRAND_DOMAIN=example.com
 ```
 
-Everything else can be enabled collector by collector.
+Additional collectors can be enabled one by one as needed.
 
-## Adapt It To Your Own Brand
+## Adapting The Project
 
-To reuse the project for another organization or product:
+To reuse the project for another brand or organization:
 
 1. Set `BRAND_NAME`, `BRAND_DOMAIN`, and optional `BRAND_VARIANTS` in `.env`.
-2. Add official domains, accounts, apps, and URLs to `src/config/whitelist.yaml`.
-3. Add only the collector API keys you actually need.
-4. Update legal entities and complaint templates to match your workflow.
+2. Update `src/config/whitelist.yaml` with official domains, accounts, apps, and URLs.
+3. Add only the collector credentials you plan to use.
+4. Review legal entity records and complaint templates for your workflow.
 
-The repo is intentionally usable without real production data, which makes it suitable for demos, experimentation, and portfolio presentation.
-
-## Repository Guide
+## Repository Layout
 
 ```text
 .
 ├── src/
 │   ├── api/           # FastAPI routes for findings, cases, templates, complaints, auth
-│   ├── collectors/    # Search, CT, URLScan, GitHub, app store, Telegram, typosquatting inputs
+│   ├── collectors/    # External signal collection
 │   ├── config/        # Environment settings and whitelist config
-│   ├── evaluator/     # Browser-based evaluation, metadata, URL discovery, AI hooks
+│   ├── evaluator/     # Page evaluation, metadata, and URL discovery
 │   ├── processors/    # Deduplication, whitelist logic, complaint generation
 │   ├── scheduler/     # Scheduled scans and orchestration
 │   └── storage/       # SQLAlchemy models and DB setup
-├── frontend/          # React dashboard for review and template operations
+├── frontend/          # React dashboard
 ├── scripts/           # Setup, migration, and utility scripts
-├── tests/             # API, evaluator, template, and workflow tests
-└── docs/              # Setup, architecture, stack, and customization notes
+├── tests/             # Automated tests
+└── docs/              # Additional documentation
 ```
 
 ## Common Commands
@@ -141,7 +136,7 @@ Seed generic complaint templates:
 python scripts/populate_templates.py
 ```
 
-Install Playwright browsers if you want screenshot and rendered-page evaluation features locally:
+Install Playwright browsers for screenshot and rendered-page evaluation:
 
 ```bash
 playwright install chromium
@@ -154,12 +149,12 @@ playwright install chromium
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [Tech Stack](docs/TECH_STACK.md)
 
-## Open-Source Notes
+## Notes
 
-- Example screenshots in this repo use sample or redacted data.
-- Secrets should live only in local `.env` files.
-- Local databases, screenshots, build artifacts, caches, and browser data should remain untracked.
+- Example screenshots in this repository use sample or redacted data.
+- Keep secrets only in local `.env` files.
+- Local databases, screenshots, caches, and build artifacts should remain untracked.
 
 ## License
 
-Choose and add a license before publishing publicly. `MIT` and `Apache-2.0` are both reasonable portfolio-friendly options.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
